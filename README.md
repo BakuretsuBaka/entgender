@@ -105,6 +105,7 @@ python3 tools/make_icons.py   # Icons neu erzeugen (Pillow)
 
 - `rules.js`: sämtliche Textregeln, ohne Browserabhängigkeit (wird auch von den Tests geladen).
 - `content.js`: DOM-Durchlauf, MutationObserver für nachgeladene Inhalte, Wiederherstellung, offene Shadow-DOMs.
+- `tools/build_dict.py`: erzeugt den Wörterbuch-Abschnitt in `rules.js` (Einzahl/Mehrzahl von Personenbezeichnungen) aus [german-nouns](https://github.com/gambolputty/german-nouns) (`python3 tools/build_dict.py pfad/zu/nouns.csv`).
 - `tools/build.py`: baut die Pakete und das Userscript (`rules.js` + `content.js` mit eingebetteten Einstellungen).
 - `background.js`: Service-Worker, summiert die Zähler pro Tab und setzt das Badge.
 - `popup.*`, `options.*`, `ui.css`: Oberfläche.
@@ -112,3 +113,7 @@ python3 tools/make_icons.py   # Icons neu erzeugen (Pillow)
 Veröffentlichung: siehe [RELEASING.md](RELEASING.md), Store-Texte in [store/LISTING.md](store/LISTING.md), [Datenschutzerklärung](PRIVACY.md).
 
 Die Erweiterung benötigt nur die Berechtigung `storage` und sendet keinerlei Daten irgendwohin. Fehlerfälle gerne als Testfall in `tests/rules.test.js` ergänzen.
+
+## Datenquellen
+
+Der Wörterbuch-Abschnitt in `rules.js` (zwischen `DICT-BEGIN` und `DICT-END`) ist aus den Daten von [german-nouns](https://github.com/gambolputty/german-nouns) abgeleitet, die ihrerseits aus dem deutschen [Wiktionary](https://de.wiktionary.org) stammen. Lizenz dieser Daten: [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); der abgeleitete Abschnitt steht ebenfalls unter CC BY-SA 4.0.

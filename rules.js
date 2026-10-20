@@ -96,32 +96,63 @@
     'Außen', 'Aussen', 'Pop', 'Walk', 'Tap'
   ]);
 
-  const SING_BACK = [
-    [/Ärzt$/, 'Arzt'], [/ärzt$/, 'arzt'],
-    [/Anwält$/, 'Anwalt'], [/anwält$/, 'anwalt'],
-    [/Gäst$/, 'Gast'], [/gäst$/, 'gast']
-  ];
-  const SING_E = /(?:log|gog|kolleg|expert|kund|zeug)$/i;
+  // DICT-BEGIN (erzeugt von tools/build_dict.py, nicht von Hand aendern)
+  // Quelle: german-nouns (https://github.com/gambolputty/german-nouns), abgeleitet aus dem
+  // deutschen Wiktionary, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/).
+  // Dieser Abschnitt ist eine bearbeitete Fassung und steht ebenfalls unter CC BY-SA 4.0.
+  // Format: Stamm=Code, Code = "<Einzahl>/<Mehrzahl>", je "<n><Anhang>":
+  // n Zeichen am Ende des Stamms entfernen, Anhang anfuegen.
+  const DICT = {
+    base: "0/0",
+    rules: "g=0e/0en;k=0e/0en;n=0e/0en;p=0/0en;s=0e/0en;t=0/0en;w=0e/0en;z=0e/0en;ß=0e/0en;ad=0/0en;af=0/0en;al=0e/0en;av=0e/0en;eb=0/0e;ed=0/0e;ef=0/0s;ff=0e/0en;hr=0e/0en;hs=4achse/4achsen;id=0e/0en;ir=0e/0en;iv=0/0e;ld=0/0en;lf=0e/0en;ll=0e/0en;lt=3alt/0e;ng=0/0e;ol=0e/0en;om=0/0en;or=0/0en;ph=0/0en;rb=0e/0en;rd=0e/0en;rg=0/0en;rr=0/0en;th=0/0en;ur=0/0e;zt=4arzt/0e;äd=0e/0en;äf=2af/2afen;är=0/0e;ät=2at/0e;üd=2ude/2uden;ach=0e/0en;and=0/0en;art=0/0e;att=0e/0en;bot=0e/0en;ert=0e/0en;hrt=0e/0en;ind=0/0e;irt=0/0e;kar=0/0e;rch=0/0en;ron=0/0e;sar=0/0e;tar=0/0e;und=0/0e;ärr=3arr/3arren;öch=3och/0e;ött=3ott/0er;ünd=3und/3unde;hirt=0e/0en;kund=0e/0en;ander=0er/0er;bayer=0/0n;urier=0/0e;fizier=0/0e;letter=0er/0er",
+    exceptions: "absteiger=0/0;aleut=0e/0en;angreifer=0/0;angsthäs=2ase/2asen;antiquar=0/0e;archivar=0/0e;asiat=0e/0en;aufsteiger=0/0;aussteiger=0/0;awar=0e/0en;bacchant=0/0en;bajuwar=0e/0en;balear=0er/0er;balkar=0e/0en;balt=0e/0en;bergsteiger=0/0;bischöf=2of/0e;boss=0/0es;botokud=0e/0en;brit=0e/0en;bulgar=0e/0en;burgherr=0/0n;burjat=0e/0en;bäuer=4auer/4auer;böhm=0e/0en;bürg=0e/0en;chant=0e/0en;chef=0/0s;clown=0/0s;dekan=0/0e;dolmetsch=0er/0er;domestik=0/0en;dächs=4achs/4achse;eifer=0er/0er;einsteiger=0/0;elch=0/0e;elev=0e/0en;fan=0/0s;firmpat=0e/0en;flam=0e/0en;fledder=0er/0er;fläm=2ame/2amen;flüster=0er/0er;französ=2ose/2osen;frei=0er/0er;frisör=0/0e;fränk=3anke/3anken;förder=0er/0er;füchs=4uchs/0e;füsilier=0/0e;gemahl=0/0e;gendarm=0/0en;greis=0/0e;griech=0e/0en;gäst=3ast/0e;herausforder=0er/0er;hero=0e/0en;herzog=0/2öge;hotelier=0/0s;hottentott=0e/0en;impfverweiger=0er/0er;ingusch=0e/0en;jakut=0e/0en;jeck=0/0en;jubilar=0/0e;justitiar=0/0e;justiziar=0/0e;juwelier=0/0e;kanonier=0/0e;kanut=0e/0en;kapitän=0/0e;kardinäl=2al/0e;kassier=0er/0er;katholik=0/0en;kaufmänn=3ann/0er;kelt=0e/0en;kieber=0er/0er;kimber=0/0n;kist=0e/0en;kleinbäuer=4auer/4auern;konsul=0/0n;kontrollor=0/0e;kosovar=0e/0en;kroat=0e/0en;kumpan=0/0e;kustod=0e/0en;kämmer=0er/0er;könig=0/0e;laot=0e/0en;lapp=0e/0en;leopard=0/0en;lett=0e/0en;magyar=0/0en;major=0/0e;malai=0e/0en;maskenverweiger=0er/0er;masur=0e/0en;mensch=0/0en;missionar=0/0e;missionär=2ar/2are;mohr=0/0en;moslem=0/0s;muselman=0/0en;muslim=0/0e;myanmar=0e/0en;märtyr=0er/0er;mäzen=0/0e;mönch=0/0e;nachkomm=0e/0en;nerd=0/0s;nichtmuslim=0/0e;niwch=0e/0en;nomad=0e/0en;osset=0e/0en;pantomim=0e/0en;passagier=0/0e;paukist=0/0en;pionier=0/0e;promovend=0/0en;päpst=4apst/0e;rajput=0e/0en;rebell=0/0en;referendar=0/0e;routinier=0/0s;ruander=0/0;ruder=0er/0er;sakristan=0/0e;schandbüb=2ube/2uben;schelm=0/0e;schofför=0/0e;schott=0e/0en;schuft=0/0e;schwed=0e/0en;schwäger=4ager/0;selkup=0e/0en;spion=0/0e;spitzbüb=2ube/2uben;star=0/0s;steiger=0er/0er;stotter=0er/0er;sultan=0/0e;tamil=0e/0en;tatar=0/0en;taufpat=0e/0en;tischnachbar=0/0n;tragöd=0e/0en;trotzkist=0/0en;tschech=0e/0en;tschuktsch=0e/0en;tschuwasch=0e/0en;tugendbold=0/0e;tyrann=0/0en;täub=0er/0er;udmurt=0e/0en;ugander=0/0;uigur=0e/0en;ungar=0/0n;vagabund=0/0en;vampir=0/0e;vereinskassier=0/0e;veteran=0/0en;vetter=0/0n;wend=0e/0en;westfäl=2ale/2alen;wilder=0er/0er;wucher=0er/0er;wölf=3olf/0e;zauber=0er/0er;zauder=0er/0er;zimber=0/0n;zimmer=0er/0er;zuliefer=0er/0er;zwerg=0/0e"
+  };
+  // DICT-END
 
-  function singularMasc(stem) {
-    for (let i = 0; i < SING_BACK.length; i++) {
-      if (SING_BACK[i][0].test(stem)) return stem.replace(SING_BACK[i][0], SING_BACK[i][1]);
-    }
-    if (/beamt$/i.test(stem)) return stem + 'er';
-    if (SING_E.test(stem)) return stem + 'e';
-    return stem;
-  }
+  const DICT_EXC = new Map();
+  const DICT_RULES = new Map();
+  DICT.exceptions.split(';').forEach(function (e) { const i = e.indexOf('='); if (i > 0) DICT_EXC.set(e.slice(0, i), e.slice(i + 1)); });
+  DICT.rules.split(';').forEach(function (e) { const i = e.indexOf('='); if (i > 0) DICT_RULES.set(e.slice(0, i), e.slice(i + 1)); });
+  // Handgepflegte Nachträge, die vor dem Wörterbuch gelten (Wörter ohne -in-Paar im Wiktionary).
+  [['beamt', '0er/0e'], ['nachbar', '0/0n'], ['bauer', '0/0n'], ['bäuer', '4auer/4auern'], ['pat', '0e/0en']].forEach(function (e) { DICT_EXC.set(e[0], e[1]); });
+  const DICT_EXC_KEYS = Array.from(DICT_EXC.keys()).filter(function (k) { return k.length >= 4; })
+    .sort(function (a, b) { return b.length - a.length; });
 
-  function pluralMasc(stem) {
+  // Gibt [Einzahl-Code, Mehrzahl-Code] für einen Stamm zurück: genauer Treffer, dann
+  // Zusammensetzung über das letzte bekannte Wortteil, dann gelernte Endung.
+  function dictCodes(stem) {
     const l = stem.toLowerCase();
-    if (/beamt$/.test(l)) return stem + 'e';
-    if (/(?:nachbar|bauer)$/.test(l)) return stem + 'n';
-    if (/(?:ärzt|anwält|gäst|freund|feind|lehrling|jünger)$/.test(l)) return stem + 'e';
-    if (/(?:fan|chef|star|boss)$/.test(l)) return stem + 's';
-    if (/(?:er|el|en)$/.test(l)) return stem;
-    if (/e$/.test(l)) return stem + 'n';
-    return stem + 'en';
+    let c = DICT_EXC.get(l);
+    if (c === undefined) {
+      for (let i = 0; i < DICT_EXC_KEYS.length; i++) {
+        const k = DICT_EXC_KEYS[i];
+        if (k.length < l.length && l.endsWith(k)) { c = DICT_EXC.get(k); break; }
+      }
+    }
+    if (c === undefined) {
+      for (let n = Math.min(7, l.length); n > 0 && c === undefined; n--) c = DICT_RULES.get(l.slice(l.length - n));
+    }
+    return (c === undefined ? DICT.base : c).split('/');
   }
+
+  function applyCode(stem, code) {
+    const m = /^(\d+)(.*)$/.exec(code);
+    const n = +m[1];
+    if (!n && !m[2]) return stem;
+    let add = m[2];
+    if (n) {
+      const first = stem.charAt(stem.length - n);
+      const caps = stem.length > 1 && stem === stem.toUpperCase() && stem !== stem.toLowerCase();
+      if (caps) add = add.toUpperCase();
+      else if (first !== first.toLowerCase()) add = add.charAt(0).toUpperCase() + add.slice(1);
+    } else if (stem.length > 1 && stem === stem.toUpperCase() && stem !== stem.toLowerCase()) {
+      add = add.toUpperCase();
+    }
+    return stem.slice(0, stem.length - n) + add;
+  }
+
+  function singularMasc(stem) { return applyCode(stem, dictCodes(stem)[0]); }
+  function pluralMasc(stem) { return applyCode(stem, dictCodes(stem)[1]); }
 
   function norm(s) {
     return s.toLowerCase().replace(/ä/g, 'a').replace(/ö/g, 'o').replace(/ü/g, 'u').replace(/ß/g, 'ss');
@@ -160,13 +191,15 @@
   const FEM = P`(?:${SEP}?(innen|in)|(Innen|In))\)?`;
   const ART = P`(?:[Dd]er|[Dd]ie|[Dd]as|[Dd]en|[Dd]em|[Dd]es|[Ee]ine[mnrs]?|[Ee]in|[Aa]lle|[Aa]llen)`;
   const CONN = P`(?:und|oder|sowie|bzw\.|beziehungsweise|bzw)`;
+  // Verbinder mit Leerzeichen oder Schrägstrich: "Lehrerin und Lehrer", "Lehrerin/Lehrer", "Ärztinnen / Ärzte"
+  const CONNW = P`(?:\s+${CONN}\s+|\s*\/\s*)`;
   const DET = P`(?:[Jj]ed|[Ee]in|[Kk]ein|[Mm]ein|[Dd]ein|[Ss]ein|[Ii]hr|[Uu]nser|[Ee]ur|[Dd]ies|[Jj]en|[Ww]elch|[Mm]anch)`;
   const DET_SING = P`(?:[Ee]in|[Kk]ein|[Mm]ein|[Dd]ein|[Ss]ein|[Ii]hr|[Uu]nser|[Ee]ur)`;
 
   const reFemFirst = new RegExp(
-    P`(?<![\p{L}])(?:(${ART})\s+)?(\p{Lu}\p{L}{2,}?)${FEM}\s+${CONN}\s+(?:(${ART})\s+)?(\p{Lu}\p{L}*)`, 'gu');
+    P`(?<![\p{L}])(?:(${ART})\s+)?(\p{Lu}\p{L}{2,}?)${FEM}${CONNW}(?:(${ART})\s+)?(\p{Lu}\p{L}*)`, 'gu');
   const reMascFirst = new RegExp(
-    P`(?<![\p{L}])(?:(${ART})\s+)?(\p{Lu}\p{L}{2,})\s+${CONN}\s+(?:(${ART})\s+)?(\p{Lu}\p{L}{2,}?)${FEM}(?![\p{L}])`, 'gu');
+    P`(?<![\p{L}])(?:(${ART})\s+)?(\p{Lu}\p{L}{2,})${CONNW}(?:(${ART})\s+)?(\p{Lu}\p{L}{2,}?)${FEM}(?![\p{L}])`, 'gu');
 
   // Ergänzungsstrich: "Sprachexpertinnen und -experten", "Lehrerin oder -lehrer"
   const reDash = new RegExp(
@@ -176,22 +209,28 @@
   const reCompoundBI = new RegExp(P`(?<=\p{Ll})Innen(?=\p{Ll})`, 'gu');
   const reParen = new RegExp(P`(?<![\p{L}])(\p{Lu}\p{L}*)\(inn\)en(?![\p{L}])`, 'gu');
   const reGap = new RegExp(
-    P`(?<![\p{L}])(?:([Dd]ie|[Ee]ine|[Dd]er|[Ee]iner)(\s+))?(\p{Lu}\p{L}*?)(?:(?:[${MARK}]|\/-?|\()(innen|in)\)?|(?<=\p{Ll})(Innen|In))(?![\p{L}])`, 'gu');
+    P`(?<![\p{L}])(?:([Dd]ie|[Ee]ine|[Dd]er|[Ee]iner)(\s+))?(\p{Lu}\p{L}*?)(?:(?:[${MARK}]|\/-?|\()(innen|in|INNEN|IN)\)?|(?<=\p{Ll})(Innen|In))(?![\p{L}])`, 'gu');
+  // kleingeschrieben im Plural: lehrer:innen, kund*innen (nur mit längerem Stamm)
+  const reGapLower = new RegExp(P`(?<![\p{L}\d_@.\/-])(\p{Ll}{4,}?)[*:](innen)(?![\p{L}])`, 'gu');
 
-  const reDetEnd = new RegExp(P`(?<![\p{L}])(${DET})e[${MARK}\/]([rnms])(?![\p{L}])`, 'gu');
+  const reDetEnd = new RegExp(P`(?<![\p{L}])(${DET})e(?:[${MARK}]|\/-?|\()([rnms])\)?(?![\p{L}])`, 'gu');
   const reDetBI = new RegExp(P`(?<![\p{L}])(${DET})e([RNMS])(?![\p{L}])`, 'gu');
   // Dativ: einem/r, einer/m, jedem*r, diesem:r, einemR ... werden zu -em
   const reDetCase = new RegExp(P`(?<![\p{L}])(${DET})(?:em|er)[${MARK}\/]([rm])(?![\p{L}])`, 'gu');
   const reDetCaseBI = new RegExp(P`(?<![\p{L}])(${DET})(?:em|er)([RM])(?![\p{L}])`, 'gu');
   // Adjektive und substantivierte Adjektive: Liebe*r, geehrte*r, Angestellte*n, LiebeR
-  const reAdjEnd = new RegExp(P`(?<![\p{L}])(\p{L}{2,}?)e[${MARK}\/]([rnms])(?![\p{L}])`, 'gu');
+  const reAdjEnd = new RegExp(P`(?<![\p{L}])(\p{L}{2,}?)e(?:[${MARK}]|\/-?|\()([rnms])\)?(?![\p{L}])`, 'gu');
+  // Komma als Trenner ("Beschäftigte,r"): nur mit langem Stamm, damit normale Sätze unberührt bleiben
+  const reAdjComma = new RegExp(P`(?<![\p{L}])(\p{Lu}\p{Ll}{4,}?)e,([rn])(?![\p{L}])`, 'gu');
+  // GROSSBUCHSTABEN: VORSITZENDE*R, ANGESTELLTE(N)
+  const reAdjCaps = new RegExp(P`(?<![\p{L}])(\p{Lu}{3,}?)E(?:[${MARK}]|\/-?|\()([RNMS])\)?(?![\p{L}])`, 'gu');
   const reAdjBI = new RegExp(P`(?<![\p{L}])(\p{Lu}\p{Ll}{2,}?)e([RNMS])(?![\p{L}])`, 'gu');
   // Hauptwörter, bei denen das e zum Wort gehört: "Experte*r" ist keine Endung
   const E_NOUNS = /(?:experte|kollege|kunde|bote|junge|zeuge|erbe)$/i;
-  const reDetSing = new RegExp(P`(?<![\p{L}])(${DET_SING})(?:[${MARK}\/]e|E)(?![\p{L}])`, 'gu');
+  const reDetSing = new RegExp(P`(?<![\p{L}])(${DET_SING})(?:[${MARK}\/]e|\(e\)|E)(?![\p{L}])`, 'gu');
 
   const QUICK = new RegExp(
-    P`[${MARK}\/(|]|\p{Ll}[.’']in(?:nen)?(?![\p{L}])|(?<![\p{L}])(?:mensch|frau)(?![\p{L}])|\p{Ll}(?:Innen|In|E|R|N|M|S)(?!\p{L})|\p{Ll}Innen(?=\p{Ll})|in(?:nen)?\s+(?:und|oder|sowie|bzw|beziehungsweise)|(?:und|oder|sowie|bzw\.?|beziehungsweise)\s+(?:\p{L}+\s+)?\p{Lu}\p{L}*in(?:nen)?(?!\p{L})|\p{Lu}\p{L}*ende[nrsm]?(?![\p{L}])`,
+    P`[${MARK}\/(|]|\p{Ll}e,[rn](?![\p{L}])|(?:oder|und|bzw\.?)\s+(?:[Dd]ie|[Dd]er|[Ee]ine|[Ee]iner|[Kk]eine|[Jj]ede|[Dd]iese|[Ii]hr|[Ss]ein|[Ii]hm|[Dd]essen|[Dd]eren)|(?:[Dd]ie|[Dd]er|[Ee]ine|[Ee]iner|[Kk]eine|[Jj]ede|[Dd]iese|[Ii]hr|[Ii]hre|[Ss]ein|DIE|DER)\s+(?:oder|und|bzw\.?)\s|\p{Ll}[.’']in(?:nen)?(?![\p{L}])|(?<![\p{L}])(?:mensch|frau)(?![\p{L}])|\p{Ll}(?:Innen|In|E|R|N|M|S)(?!\p{L})|\p{Ll}Innen(?=\p{Ll})|in(?:nen)?\s+(?:und|oder|sowie|bzw|beziehungsweise)|(?:und|oder|sowie|bzw\.?|beziehungsweise)\s+(?:\p{L}+\s+)?\p{Lu}\p{L}*in(?:nen)?(?!\p{L})|\p{Lu}\p{L}*ende[nrsm]?(?![\p{L}])|\p{Lu}{3}\p{Lu}*ENDE[NRSM]?(?![\p{L}])`,
     'u');
 
   const QUICK_TERMS = new RegExp(
@@ -225,6 +264,10 @@
       .replace(reDetBI, function (m, d, e) { return d + 'e' + e.toLowerCase(); })
       .replace(reAdjEnd, function (m, st, e, off, str) { return adjEnd(m, st, e, off, str); })
       .replace(reAdjBI, function (m, st, e, off, str) { return adjEnd(m, st, e.toLowerCase(), off, str); })
+      .replace(reAdjComma, function (m, st, e, off, str) { return adjEnd(m, st, e, off, str); })
+      .replace(reAdjCaps, function (m, st, e, off, str) {
+        return adjEnd(m, st, e.toLowerCase(), off, str.slice(0, off).toLowerCase() + str.slice(off)).toUpperCase();
+      })
       .replace(reDetSing, function (m, d) { return d; });
   }
 
@@ -266,6 +309,59 @@
   // Ohne Klammern nur Dreiergruppen direkt hinter einem Wort: "Entwickler m/w/d"
   const reAbbrBare = new RegExp(
     P`(?<=[\p{L})])(?:[ \t]*[-–—|][ \t]*|[ \t]+)${ABB_MULTI}\*?(?![\p{L}\d\/|])`, 'giu');
+
+  // ---------------------------------------------------------------------
+  // Artikel- und Pronomenpaare: "der oder die Vorsitzende", "ihr/ihm", "dessen/deren"
+  // ---------------------------------------------------------------------
+
+  // männliche Form -> Fall/Art: 'n' verlangt -n am Adjektivnomen, 'r' die starke Endung -r
+  const ART_M = { der: '', den: 'n', dem: 'n', des: 'n', ein: 'r', einen: 'n', einem: 'n', eines: 'n',
+    kein: 'r', keinen: 'n', keinem: 'n', keines: 'n', jeder: '', jeden: 'n', jedem: 'n', dieser: '', diesen: 'n', diesem: 'n' };
+  const ART_F = new Set(['die', 'eine', 'einer', 'keine', 'keiner', 'jede', 'jeder', 'diese', 'dieser']);
+  const reArtPair = new RegExp(
+    P`(?<![\p{L}])(\p{L}+)(\s+(?:oder|und|bzw\.?|beziehungsweise)\s+|\s*\/\s*)(\p{L}+)(\s+)(\p{Lu}\p{L}{3,}(?:[eE]|[eE][nN]|[eE][rR]))(?![\p{L}])`, 'gu');
+
+  function artPairs(t, opts) {
+    return t.replace(reArtPair, function (m, a, conn, b, sp, noun, offset, str) {
+      if (ignored(m, opts)) return m;
+      if (/in(?:nen)?$/.test(noun)) return m;
+      const la = a.toLowerCase();
+      const lb = b.toLowerCase();
+      let masc;
+      let fem;
+      if (Object.prototype.hasOwnProperty.call(ART_M, la) && ART_F.has(lb) && la !== lb) { masc = a; fem = b; }
+      else if (Object.prototype.hasOwnProperty.call(ART_M, lb) && ART_F.has(la) && la !== lb) { masc = b; fem = a; }
+      else return m;
+      // Genitiv/Dativ weiblich ("dem oder der"): männliche Form bleibt
+      const kind = ART_M[masc.toLowerCase()];
+      let n = noun;
+      const upper = n.length > 1 && n === n.toUpperCase();
+      if (/e$/i.test(n)) {
+        if (kind === 'n') n += upper ? 'N' : 'n';
+        else if (kind === 'r') n += upper ? 'R' : 'r';
+      }
+      const allCaps = a.length > 1 && a === a.toUpperCase();
+      const out = allCaps ? masc.toUpperCase() : /^\p{Lu}/u.test(a) ? cap(masc.toLowerCase()) : masc;
+      return out + sp + n;
+    });
+  }
+
+  const PRON_MASC = /^(?:ihm|sein\p{L}*|dessen|ihr(?:em|en|es))$/iu;
+  const PRON_ANY = /^(?:ihm|sein\p{L}*|dessen|deren|ihr\p{L}*)$/iu;
+  const rePronPair = new RegExp(
+    P`(?<![\p{L}])([Ii]hr\p{Ll}*|[Ss]ein\p{Ll}*|[Ii]hm|[Dd]essen|[Dd]eren)(?:[${MARK}\/])([Ii]hr\p{Ll}*|[Ss]ein\p{Ll}*|[Ii]hm|[Dd]essen|[Dd]eren)(?![\p{L}])`, 'gu');
+
+  function pronounPairs(t, opts) {
+    return t.replace(rePronPair, function (m, a, b) {
+      if (ignored(m, opts)) return m;
+      if (!PRON_ANY.test(a) || !PRON_ANY.test(b)) return m;
+      const am = PRON_MASC.test(a);
+      const bm = PRON_MASC.test(b);
+      if (am === bm) return m;
+      const pick = am ? a : b;
+      return /^\p{Lu}/u.test(a) ? cap(pick) : pick;
+    });
+  }
 
   function abbreviations(t, opts) {
     t = t.replace(reAbbrBr, function (m) { return ignored(m, opts) ? m : ''; });
@@ -409,6 +505,7 @@
 
   function inflect(word, cs) {
     if (!cs) return word;
+    if (word.length > 1 && word === word.toUpperCase() && word !== word.toLowerCase()) return inflect(word.toLowerCase(), cs).toUpperCase();
     const l = word.toLowerCase();
     if (WEAK_RE.test(l)) {
       return /(?:e|nachbar|bauer|herr)$/.test(l) ? word + 'n' : word + 'en';
@@ -450,16 +547,25 @@
       const w = pluralMasc(stem);
       return pluralDative(str.slice(0, offset)) ? dativePlural(w) : w;
     });
+    t = t.replace(reGapLower, function (m, stem, g, offset, str) {
+      if (ignored(m, opts)) return m;
+      const w = pluralMasc(stem);
+      return pluralDative(str.slice(0, offset)) ? dativePlural(w) : w;
+    });
     t = t.replace(reGap, function (m, art, sp, stem, g1, g2, offset, str) {
       if (ignored(m, opts) || IGNORE_STEMS.has(stem) || stem.length < 3) return m;
+      const caps = stem.length > 1 && stem === stem.toUpperCase() && stem !== stem.toLowerCase();
+      if ((g1 === 'INNEN' || g1 === 'IN') && !caps) return m;
       const plural = (g1 || g2).toLowerCase() === 'innen';
       if (plural) {
         let w = pluralMasc(stem);
+        if (art && /beamte$/i.test(w)) w += caps ? 'N' : 'n';
         if (!art && pluralDative(str.slice(0, offset))) w = dativePlural(w);
         return (art ? art + sp : '') + w;
       }
       const before = str.slice(0, offset);
       let word = singularMasc(stem);
+      if (art && /beamter$/i.test(word) && /^(?:die|der)$/i.test(art)) word = word.slice(0, -1);
       let cs = null;
       let outArt = '';
       if (art) {
@@ -507,7 +613,12 @@
     ['bewohn', 'bewohner', 'er'], ['entwickl', 'entwickler', 'er'],
     ['programmier', 'programmierer', 'er'], ['gründ', 'gründer', 'er'],
     ['ausbild', 'ausbilder', 'er'], ['bearbeit', 'bearbeiter', 'er'],
-    ['wander', 'wanderer', 'er'], ['lern', 'lerner', 'er']
+    ['wander', 'wanderer', 'er'], ['lern', 'lerner', 'er'],
+    ['betreu', 'betreuer', 'er'], ['spend', 'spender', 'er'], ['geb', 'geber', 'er'],
+    ['zahl', 'zahler', 'er'], ['stell', 'steller', 'er'], ['nehm', 'nehmer', 'er'],
+    ['abonnier', 'abonnent', 'n'], ['absolvier', 'absolvent', 'n'], ['dozier', 'dozent', 'n'],
+    ['konsumier', 'konsument', 'n'], ['referier', 'referent', 'n'], ['rezensier', 'rezensent', 'n'],
+    ['unterstütz', 'unterstützer', 'er'], ['veranstalt', 'veranstalter', 'er']
   ];
   // Wörter, die zufällig auf einen Wortstamm enden, aber etwas anderes bedeuten.
   const PART_IGNORE_BASES = new Set(['zugehör', 'angehör', 'gehör', 'dazugehör', 'mitgehör']);
@@ -563,9 +674,20 @@
     return null;
   }
 
+  const rePartCaps = new RegExp(P`(?<![\p{L}])(\p{Lu}{3,}?)(ENDE[NRSM]?)(?![\p{L}])`, 'gu');
   function participles(t, opts) {
-    return t.replace(rePart, function (m, base, suffix, offset, str) {
+    t = t.replace(rePartCaps, function (m, base, suffix, offset, str) {
       if (ignored(m, opts)) return m;
+      const r = participlesOne(m, cap(base.toLowerCase()), suffix.toLowerCase(), offset, str);
+      return r === m ? m : r.toUpperCase();
+    });
+    return t.replace(rePart, function (m, base, suffix, offset, str) {
+      return participlesOne(m, base, suffix, offset, str, opts);
+    });
+  }
+  function participlesOne(m, base, suffix, offset, str, opts) {
+    {
+      if (opts && ignored(m, opts)) return m;
       const lower = base.toLowerCase();
       if (PART_IGNORE_BASES.has(lower)) return m;
       let best = null;
@@ -581,7 +703,7 @@
       let agent = best[2] === 'n' ? best[1] + 'en' : best[1];
       if (best[2] === 'er' && cls === 'D') agent += 'n';
       return prefix + (prefix ? agent : cap(agent));
-    });
+    }
   }
 
   // ---------------------------------------------------------------------
@@ -1556,6 +1678,8 @@
     if (gq) {
       if (r.determiners) run('determiners', determiners);
       if (r.articles) run('articles', articles);
+      if (r.doubles) run('artPairs', function (x) { return artPairs(x, opts); });
+      if (r.doubles) run('pronounPairs', function (x) { return pronounPairs(x, opts); });
       if (r.abbreviations) run('abbreviations', function (x) { return abbreviations(x, opts); });
       if (r.indefinite) run('indefinite', function (x) { return indefinite(x, opts); });
       if (r.doubles) run('doubles', function (x) { return doubles(x, opts); });
